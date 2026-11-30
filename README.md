@@ -5,7 +5,7 @@ A small growth intelligence prototype that turns public YouTube signals into qua
 The repository has two parts:
 
 - A lightweight frontend case-study demo built with HTML, CSS, and vanilla JavaScript.
-- A Python pipeline for collecting YouTube signals, classifying them with Claude, and evaluating the classifier against human labels.
+- A Python pipeline for collecting YouTube signals, classifying them with an LLM (DeepSeek or Anthropic), and evaluating the classifier against human labels.
 
 ## What the project demonstrates
 
@@ -23,7 +23,7 @@ ai-growth-copilot/
   styles.css            # Frontend styles
   app.js                # Frontend content and interactions
   collect_signals.py    # Step 1: collect YouTube videos and comments
-  classify.py           # Step 2: classify signals with Claude
+  classify.py           # Step 2: classify signals with an LLM
   evaluate.py           # Step 3: compare model labels with human labels
   README.md
 ```
@@ -51,7 +51,7 @@ Python 3.9+ is recommended.
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install requests anthropic
+python -m pip install requests openai anthropic
 ```
 
 ### 2. Collect YouTube signals
@@ -69,21 +69,27 @@ Output:
 signals.jsonl
 ```
 
-### 3. Classify signals with Claude
+### 3. Classify signals with an LLM
 
-Set an Anthropic API key and run the classifier. Each signal receives a type, priority score, explanation, recommended action, and—when appropriate—a draft message.
+Each signal receives a type, priority score, explanation, recommended action, and—when appropriate—a draft message. Choose a provider with the `PROVIDER` variable (`deepseek` or `anthropic`); if it is unset, DeepSeek is used when `DEEPSEEK_API_KEY` is set, otherwise Anthropic.
 
 ```bash
+# DeepSeek (default model: deepseek-chat)
+export DEEPSEEK_API_KEY="your-deepseek-api-key"
+
+# or Anthropic (default model: claude-sonnet-5-5)
+export PROVIDER=anthropic
 export ANTHROPIC_API_KEY="your-anthropic-api-key"
-python classify.py
 ```
 
-The default model is defined in `classify.py`. If your account uses a different available model, set it explicitly:
+Do a small trial run first, then classify everything:
 
 ```bash
-export MODEL="your-available-model-id"
+python classify.py 20
 python classify.py
 ```
+
+Set `MODEL` to override the default model id. Each output row records the provider and model that produced it (`pred_provider`, `pred_model`), so reported results can be traced to the model that made them.
 
 Output:
 
