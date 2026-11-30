@@ -25,6 +25,11 @@ score: integer 0-100 (priority for the team)
 why_this_matters: one sentence
 recommended_action: one of "draft_reply", "draft_dm", "shortlist", "ignore"
 draft: a short, non-spammy draft message if action is draft_reply or draft_dm, else ""
+Context: every signal comes from a THIRD-PARTY YouTube channel (a video, or a comment on it). Our team does not own that channel
+and is not the video's creator, so never write as the creator and never answer on the creator's behalf (no "we'll make that video").
+Drafts speak as a person from the platform team, stay short, make no promises, and mention the product only if it is clearly relevant.
+A comment is "user_intent" only if the person wants to make or solve something our product could help with; thanking the creator,
+asking about the creator's own course or program, or requesting more videos from the creator is "irrelevant".
 Never claim to be a human. Be conservative: use "irrelevant" when unsure."""
 
 # Both SDKs retry rate-limit (429) and server errors with exponential backoff.
