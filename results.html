@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Growth Copilot Results</title>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#1b2430; --muted:#5d6877; --line:#e3e7ee;
+  --c-user:#2f6fd6; --c-creator:#e08a1e; --c-partner:#2a9d8f; --c-irr:#b9c0cb;
+  --warn:#b4541a; --ok:#2a7d4f;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12161c; --card:#1a2028; --ink:#e8ecf2; --muted:#9aa5b4; --line:#2a323d;
+    --c-user:#6ea2ff; --c-creator:#f2a851; --c-partner:#52c2b3; --c-irr:#4a5565;
+    --warn:#f0a070; --ok:#6fcf97;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12161c; --card:#1a2028; --ink:#e8ecf2; --muted:#9aa5b4; --line:#2a323d;
+  --c-user:#6ea2ff; --c-creator:#f2a851; --c-partner:#52c2b3; --c-irr:#4a5565;
+  --warn:#f0a070; --ok:#6fcf97;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC",sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 16px 60px}
+h1{font-size:26px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--muted)}
+.chip b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h2{font-size:16px;margin:0 0 4px}
+.card p.note{color:var(--muted);font-size:13px;margin:0 0 14px}
+.s12{grid-column:span 12}.s6{grid-column:span 6}.s7{grid-column:span 7}.s5{grid-column:span 5}
+@media(max-width:760px){.s6,.s7,.s5{grid-column:span 12}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 12px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.funnel{display:flex;flex-direction:column;gap:8px}
+.fstep{display:flex;align-items:center;gap:12px}
+.fbar{height:34px;border-radius:8px;display:flex;align-items:center;padding:0 12px;color:#fff;font-weight:600;min-width:64px;white-space:nowrap}
+.flabel{font-size:13px;color:var(--muted)}
+.row{display:grid;grid-template-columns:190px 1fr 84px;gap:10px;align-items:center;margin:7px 0;font-size:13px}
+@media(max-width:560px){.row{grid-template-columns:110px 1fr 76px}}
+.track{display:flex;height:20px;border-radius:5px;overflow:hidden;background:var(--line)}
+.seg{height:100%}
+.val{white-space:nowrap;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.hist{display:flex;align-items:flex-end;gap:6px;height:180px;padding-top:6px;border-bottom:1px solid var(--line)}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.col .seg{width:100%}
+.xlab{display:flex;gap:6px;font-size:11px;color:var(--muted);margin-top:4px}
+.xlab span{flex:1;text-align:center}
+.status{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px 18px}
+.status li{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+.dot{flex:none;width:18px;height:18px;border-radius:50%;margin-top:2px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:#fff}
+.done{background:var(--ok)}.todo{background:var(--c-irr)}
+ul.obs{margin:0;padding-left:18px}
+ul.obs li{margin:6px 0}
+.warn{color:var(--warn);font-weight:600}
+footer{margin-top:22px;color:var(--muted);font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>AI Growth Copilot: pipeline results</h1>
+  <p class="sub">Prototype. LLM triage of public YouTube signals. Aggregates only; no comment text or usernames are shown.</p>
+  <div class="chips" id="chips"></div>
+  <div class="grid">
+    <section class="card s12">
+      <h2>From signals to a human work queue</h2>
+      <p class="note">The model keeps about one in five signals. Nothing here has been human-reviewed or hand-labelled yet.</p>
+      <div class="funnel" id="funnel"></div>
+    </section>
+
+    <section class="card s6">
+      <h2>What the model called each signal</h2>
+      <p class="note">Share of all 736 signals by predicted type.</p>
+      <div id="types"></div>
+    </section>
+
+    <section class="card s6">
+      <h2>Videos vs comments</h2>
+      <p class="note">Predicted type within each source kind.</p>
+      <div class="legend" id="legend1"></div>
+      <div id="kinds"></div>
+    </section>
+
+    <section class="card s7">
+      <h2>Priority score by type</h2>
+      <p class="note">Number of signals per score band (0-100). Scores are the model's own and are not calibrated.</p>
+      <div class="legend" id="legend2"></div>
+      <div class="hist" id="hist"></div>
+      <div class="xlab" id="xlab"></div>
+    </section>
+
+    <section class="card s5">
+      <h2>Score range per type</h2>
+      <p class="note">Min / median / max.</p>
+      <div id="range"></div>
+    </section>
+
+    <section class="card s12">
+      <h2>By search query</h2>
+      <p class="note">Signals are counted under the first query that found their video.</p>
+      <div class="legend" id="legend3"></div>
+      <div id="queries"></div>
+    </section>
+
+    <section class="card s7">
+      <h2>What this does and does not show</h2>
+      <ul class="obs" id="obs"></ul>
+    </section>
+
+    <section class="card s5">
+      <h2>Project status</h2>
+      <ul class="status" id="status"></ul>
+    </section>
+  </div>
+  <footer>Collected 2026-11-20 with the YouTube Data API. Classified with <span id="modelname"></span>. Evaluation against human labels is the next step.</footer>
+</div>
+
+<script>
+const D = {"n": 736, "model": "deepseek/deepseek-chat", "errors": 0, "videos": 53, "comments": 683, "types": {"user_intent": 99, "creator_lead": 15, "partnership_fit": 33, "irrelevant": 589}, "actions": {"draft_reply": 97, "draft_dm": 0, "shortlist": 50, "ignore": 589}, "kind_type": {"video": {"user_intent": 0, "creator_lead": 7, "partnership_fit": 32, "irrelevant": 14}, "comment": {"user_intent": 99, "creator_lead": 8, "partnership_fit": 1, "irrelevant": 575}}, "score_hist": {"user_intent": [0, 0, 0, 3, 0, 36, 19, 39, 2, 0], "creator_lead": [0, 1, 0, 0, 0, 3, 5, 6, 0, 0], "partnership_fit": [0, 0, 0, 0, 0, 7, 5, 21, 0, 0], "irrelevant": [394, 195, 0, 0, 0, 0, 0, 0, 0, 0]}, "score_stats": {"user_intent": [35, 62, 82], "creator_lead": [18, 62, 78], "partnership_fit": [55, 72, 72], "irrelevant": [0, 5, 15]}, "queries": [{"query": "AI art generator tutorial", "n": 153, "user_intent": 21, "creator_lead": 4, "partnership_fit": 6, "irrelevant": 122}, {"query": "AI video generator review", "n": 145, "user_intent": 22, "creator_lead": 3, "partnership_fit": 9, "irrelevant": 111}, {"query": "AI creator workflow", "n": 144, "user_intent": 18, "creator_lead": 5, "partnership_fit": 4, "irrelevant": 117}, {"query": "best AI image tool for creators", "n": 128, "user_intent": 13, "creator_lead": 1, "partnership_fit": 7, "irrelevant": 107}, {"query": "AI art for beginners", "n": 95, "user_intent": 12, "creator_lead": 1, "partnership_fit": 1, "irrelevant": 81}, {"query": "Midjourney alternative", "n": 71, "user_intent": 13, "creator_lead": 1, "partnership_fit": 6, "irrelevant": 51}], "short": {"n": 91, "irrelevant": 90}, "score_ge60_nonirrelevant": 97, "partner_score_72": 21};
+const TYPES = [
+  ["user_intent","User intent","var(--c-user)"],
+  ["creator_lead","Creator lead","var(--c-creator)"],
+  ["partnership_fit","Partnership fit","var(--c-partner)"],
+  ["irrelevant","Irrelevant","var(--c-irr)"]
+];
+const pct = (a,b)=> (b? (100*a/b):0);
+const el = (id)=>document.getElementById(id);
+const legend = ()=> TYPES.map(t=>`<span><i style="background:${t[2]}"></i>${t[1]}</span>`).join("");
+
+const flagged = D.n - D.types.irrelevant;
+el("chips").innerHTML = [
+  ["Signals", D.n], ["Videos", D.videos], ["Comments", D.comments],
+  ["Errors", D.errors], ["Model", D.model]
+].map(([k,v])=>`<span class="chip">${k}: <b>${v}</b></span>`).join("");
+el("modelname").textContent = D.model;
+
+// funnel
+const steps = [
+  [D.n, "Signals collected and classified", "var(--c-irr)", D.n],
+  [flagged, `Flagged as relevant (${pct(flagged,D.n).toFixed(0)}%)`, "var(--c-user)", D.n],
+  [D.actions.draft_reply, "Recommended: draft a reply", "var(--c-partner)", D.n],
+  [D.actions.shortlist, "Recommended: shortlist the creator or channel", "var(--c-creator)", D.n]
+];
+el("funnel").innerHTML = steps.map(([v,l,c,max])=>
+  `<div class="fstep"><div class="fbar" style="background:${c};width:${Math.max(8,pct(v,max))}%">${v}</div><span class="flabel">${l}</span></div>`).join("");
+
+// types
+el("types").innerHTML = TYPES.map(([k,l,c])=>{
+  const v=D.types[k];
+  return `<div class="row"><span>${l}</span><div class="track"><div class="seg" style="width:${pct(v,D.n)}%;background:${c}"></div></div><span class="val">${v} · ${pct(v,D.n).toFixed(0)}%</span></div>`;
+}).join("");
+
+// kinds
+el("legend1").innerHTML = legend();
+el("kinds").innerHTML = [["video","Videos",D.videos],["comment","Comments",D.comments]].map(([k,l,tot])=>{
+  const segs = TYPES.map(([t,,c])=>{const v=D.kind_type[k][t];return v?`<div class="seg" title="${t}: ${v}" style="width:${pct(v,tot)}%;background:${c}"></div>`:""}).join("");
+  const rel = tot - D.kind_type[k].irrelevant;
+  return `<div class="row"><span>${l} (${tot})</span><div class="track">${segs}</div><span class="val">${pct(rel,tot).toFixed(0)}% flagged</span></div>`;
+}).join("");
+
+// hist
+el("legend2").innerHTML = legend();
+const order = ["irrelevant","user_intent","creator_lead","partnership_fit"];
+const colorOf = Object.fromEntries(TYPES.map(t=>[t[0],t[2]]));
+const maxBin = Math.max(...Array.from({length:10},(_,i)=>order.reduce((s,t)=>s+D.score_hist[t][i],0)));
+el("hist").innerHTML = Array.from({length:10},(_,i)=>{
+  const total = order.reduce((s,t)=>s+D.score_hist[t][i],0);
+  const segs = order.map(t=>{const v=D.score_hist[t][i];return v?`<div class="seg" title="${t}: ${v}" style="height:${pct(v,maxBin)}%;background:${colorOf[t]}"></div>`:""}).join("");
+  return `<div class="col" title="${i*10}-${i*10+9}: ${total}">${segs}</div>`;
+}).join("");
+el("xlab").innerHTML = Array.from({length:10},(_,i)=>`<span>${i*10}</span>`).join("");
+
+// range
+el("range").innerHTML = TYPES.map(([k,l,c])=>{
+  const [lo,md,hi]=D.score_stats[k];
+  return `<div class="row" style="grid-template-columns:110px 1fr 76px"><span>${l}</span>
+  <div class="track" style="position:relative;background:var(--line);overflow:visible">
+    <div style="position:absolute;left:${lo}%;width:${Math.max(1,hi-lo)}%;top:6px;height:8px;background:${c};opacity:.55;border-radius:4px"></div>
+    <div style="position:absolute;left:${md}%;top:2px;width:3px;height:16px;background:${c};border-radius:2px"></div>
+  </div><span class="val">${lo} / ${md} / ${hi}</span></div>`;
+}).join("");
+
+// queries
+el("legend3").innerHTML = legend();
+el("queries").innerHTML = D.queries.map(q=>{
+  const segs = TYPES.map(([t,,c])=>q[t]?`<div class="seg" title="${t}: ${q[t]}" style="width:${pct(q[t],q.n)}%;background:${c}"></div>`:"").join("");
+  const rel=q.n-q.irrelevant;
+  return `<div class="row"><span>${q.query}</span><div class="track">${segs}</div><span class="val">${q.n} · ${pct(rel,q.n).toFixed(0)}%</span></div>`;
+}).join("");
+
+// observations
+const obs = [
+  `<b>Conservative by design.</b> ${pct(D.types.irrelevant,D.n).toFixed(0)}% of signals were called irrelevant, and ${D.short.irrelevant} of ${D.short.n} very short comments (under 20 characters) were irrelevant.`,
+  `<b>The score barely ranks within a type.</b> ${D.partner_score_72} of ${D.types.partnership_fit} partnership-fit signals share the same score of 72, so ties dominate any top-10 ranking.`,
+  `<b>The line between creator lead and partnership fit is blurry.</b> Similar mid-size channels received either label. Only 15 creator leads were found, too few for per-class statistics.`,
+  `<span class="warn">Drafts need review.</span> Some drafts promise product capabilities the model cannot know. That is why every draft goes to a human before anything is sent.`,
+  `<b>No accuracy claim yet.</b> These are model outputs only. Agreement with human labels, Cohen's kappa and precision@10 come after hand-labelling 100 signals.`
+];
+el("obs").innerHTML = obs.map(o=>`<li>${o}</li>`).join("");
+
+// status
+const status = [
+  [1,"Signal collection (736)"],[1,"LLM classification (0 errors)"],
+  [0,"Hand-label 100 signals"],[0,"Agreement, kappa, precision@10"],
+  [0,"Human review queue"],[0,"Frontend wired to real data"]
+];
+el("status").innerHTML = status.map(([d,t])=>`<li><span class="dot ${d?"done":"todo"}">${d?"✓":""}</span><span>${t}</span></li>`).join("");
+</script>
+</body>
+</html>
